@@ -21,7 +21,7 @@ export function ListingDetail({ id, dates }: { id: string; dates: { start?: stri
   const { t, locale } = usePreferences();
   const kind = useKind();
   const [listing, setListing] = useState<Listing>();
-  const paymentOptions = useResource<{khqr: boolean; merchant_link: boolean}>(listing ? `payments/shops/${listing.tenant_id}/options` : null);
+  const paymentOptions = useResource<{khqr: boolean; khqr_gateway?: string; merchant_link: boolean}>(listing ? `payments/shops/${listing.tenant_id}/options` : null);
   const [selected, setSelected] = useState<string>();
   const [start, setStart] = useState(() => initial(dates.start, dayInCambodia(1) + "T09:00"));
   const [end, setEnd] = useState(() => initial(dates.end, dayInCambodia(2) + "T09:00"));
@@ -48,6 +48,11 @@ export function ListingDetail({ id, dates }: { id: string; dates: { start?: stri
       const fingerprint = JSON.stringify(body);
       if (idempotency.current?.fingerprint !== fingerprint) idempotency.current = { fingerprint, key: crypto.randomUUID() };
       const booking = await api<Booking>("booking/bookings", json(body, "POST", { "Idempotency-Key": idempotency.current.key }));
+      if (booking.status === "pending" && (booking.payment_method === "merchant_link" ||
+        (booking.payment_method === "khqr" && paymentOptions.data?.khqr_gateway === "khqrpay"))) {
+        // The reservation page lets the renter retry if preparing checkout fails.
+        await api(`payments/bookings/${booking.id}/checkout`, json({})).catch(() => undefined);
+      }
       router.push(`/rentals/${booking.id}`);
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) setSignIn(true);
@@ -78,7 +83,9 @@ export function ListingDetail({ id, dates }: { id: string; dates: { start?: stri
             <label>{t("Return", "ប្រគល់")}<input required type="datetime-local" min={start} value={end} onChange={e => setEnd(e.target.value)} /></label>
             <label>{t("Payment method", "វិធីទូទាត់")}<select value={method} onChange={e => setMethod(e.target.value)}>
               <option value="cash">{t("Cash at pickup", "សាច់ប្រាក់ពេលទទួល")}</option>
-              {paymentOptions.data?.khqr && <option value="khqr">{t("ABA PayWay · KHQR", "ABA PayWay · KHQR")}</option>}
+              {paymentOptions.data?.khqr && <option value="khqr">{paymentOptions.data.khqr_gateway === "khqrpay"
+                ? t("KHQR · Automatic confirmation", "KHQR · បញ្ជាក់ដោយស្វ័យប្រវត្តិ")
+                : t("ABA PayWay · KHQR", "ABA PayWay · KHQR")}</option>}
               {paymentOptions.data?.merchant_link && <option value="merchant_link">{t("Shop merchant link · manual verification", "តំណទូទាត់របស់ហាង · ផ្ទៀងផ្ទាត់ដោយដៃ")}</option>}
             </select></label>
             <dl className="amounts">

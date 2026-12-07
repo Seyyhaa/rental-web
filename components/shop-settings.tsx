@@ -57,6 +57,8 @@ export function ShopSettings({ member }: { member: Member }) {
   const [issue, setIssue] = useState("");
   const [notice, setNotice] = useState("");
   const logo = useResource<{ id: string | null }>(`media/shops/${member.tenant_id}/logo`);
+  const merchantPath = `payments/shops/${member.tenant_id}/merchant-link`;
+  const merchant = useResource<{ url: string; settlement_currency: "booking" | "KHR" }>(merchantPath);
 
   async function submit(e: FormEvent<HTMLFormElement>, action: (data: FormData) => Promise<unknown>, message: string) {
     e.preventDefault();
@@ -81,12 +83,18 @@ export function ShopSettings({ member }: { member: Member }) {
     </section>
     <section className="card panel"><h2>{t("ABA Merchant Link", "តំណពាណិជ្ជករ ABA")}</h2>
       <p className="muted mb-3">{t("The shop must check receipts manually for payments through this link.", "ហាងត្រូវត្រួតពិនិត្យបង្កាន់ដៃដោយដៃសម្រាប់ការទូទាត់តាមតំណនេះ។")}</p>
-      <form className="form-stack" onSubmit={e => void submit(e, data => api(
-        `payments/shops/${member.tenant_id}/merchant-link`, json({ url: data.get("url") }, "PUT")
-      ), t("Merchant link saved.", "បានរក្សាទុកតំណទូទាត់។"))}>
-        <label>{t("Merchant checkout URL", "តំណទូទាត់របស់ហាង")}<input name="url" type="url" required maxLength={400} /></label>
+      {merchant.error && <Message error>{errorText(merchant.error)}</Message>}
+      {merchant.data && <form key={JSON.stringify(merchant.data)} className="form-stack" onSubmit={e => void submit(e, async data => {
+        await api(merchantPath, json(Object.fromEntries(data), "PUT"));
+        merchant.reload();
+      }, t("Merchant link saved.", "បានរក្សាទុកតំណទូទាត់។"))}>
+        <label>{t("Merchant checkout URL", "តំណទូទាត់របស់ហាង")}<input name="url" type="url" required maxLength={400} defaultValue={merchant.data.url} /></label>
+        <label>{t("ABA payment currency", "រូបិយប័ណ្ណទូទាត់ ABA")}<select name="settlement_currency" defaultValue={merchant.data.settlement_currency}>
+          <option value="booking">{t("Booking currency", "រូបិយប័ណ្ណកក់")}</option>
+          <option value="KHR">{t("Cambodian riel (KHR)", "ប្រាក់រៀល (KHR)")}</option>
+        </select></label>
         <Button disabled={busy}>{t("Save merchant link", "រក្សាទុកតំណទូទាត់")}</Button>
-      </form>
+      </form>}
     </section>
     <section className="card panel"><h2>{t("Shop logo", "និមិត្តសញ្ញាហាង")}</h2>
       {logo.data?.id ? <div className="evidence"><img src={`/api/media/files/${logo.data.id}/view`} alt={member.name} /></div>

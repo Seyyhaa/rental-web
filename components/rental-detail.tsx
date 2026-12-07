@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, json, localDate, type Balance, type Booking, type Inspection, type User } from "@/lib/api";
 import { useResource } from "@/lib/use-resource";
 import { errorText, Loading, Message, SignInRequired } from "./feedback";
@@ -25,6 +25,28 @@ export function RentalDetail({ id }: { id: string }) {
   const renter = Boolean(user.data && user.data.id === booking?.renter_id);
   const inspections = useResource<Inspection[]>(booking && (operational || renter || user.data?.is_admin)
     ? `booking/bookings/${id}/inspections` : null);
+  const paymentState = payment.data?.attempt?.state;
+  const watchCheckout = renter && booking?.payment_method !== "cash" && (
+    booking?.status === "pending" ||
+    (booking?.status === "confirmed" && ["manual", "pending", "verified"].includes(paymentState ?? ""))
+  );
+  const { reload: reloadBooking } = item;
+  const { reload: reloadPayment } = payment;
+  useEffect(() => {
+    if (!watchCheckout) return;
+    function refreshVisibleCheckout() {
+      if (!document.hidden) {
+        reloadBooking();
+        reloadPayment();
+      }
+    }
+    const interval = window.setInterval(refreshVisibleCheckout, 4000);
+    document.addEventListener("visibilitychange", refreshVisibleCheckout);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshVisibleCheckout);
+    };
+  }, [watchCheckout, reloadBooking, reloadPayment]);
 
   function refresh() { item.reload(); inspections.reload(); payment.reload(); }
 

@@ -32,7 +32,13 @@ export type Booking = {
     terms: string; billable_days: number
   };
 };
-export type Attempt = { reference: string; state: string; method: string; checkout_url: string | null };
+export type Attempt = {
+  reference: string; state: string; method: string; checkout_url: string | null;
+  settlement_minor?: number | null; settlement_currency?: string | null;
+  exchange_rate?: number | null; exchange_rate_date?: string | null;
+  gateway?: string; qr_string?: string | null; provider_expires_at?: string | null; qr_expired?: boolean;
+  test_payment?: boolean;
+};
 export type Receipt = { id: string; category: string; amount_minor: number; method: string; receipt: string; recorded_at: string; note: string };
 export type Balance = {
   currency: string; rental_amount_minor: number; rental_paid_minor: number; rental_due_minor: number;
