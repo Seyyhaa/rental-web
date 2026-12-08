@@ -40,7 +40,7 @@ export function RentalDetail({ id }: { id: string }) {
         reloadPayment();
       }
     }
-    const interval = window.setInterval(refreshVisibleCheckout, 4000);
+    const interval = window.setInterval(refreshVisibleCheckout, 2000);
     document.addEventListener("visibilitychange", refreshVisibleCheckout);
     return () => {
       window.clearInterval(interval);
