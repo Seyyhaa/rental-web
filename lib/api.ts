@@ -2,11 +2,27 @@ export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
 
+const fallback: Record<number, string> = {
+  413: "The file is too large. Choose an image under 5 MB.",
+  429: "Too many attempts. Wait a minute and try again.",
+  502: "The service is restarting. Try again in a moment.",
+  503: "The service is temporarily unavailable. Try again in a moment.",
+  504: "The service took too long to respond. Try again.",
+};
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch("/api/" + path, { cache: "no-store", ...init });
+  let response: Response;
+  try {
+    response = await fetch("/api/" + path, { cache: "no-store", ...init });
+  } catch (problem) {
+    // The browser reports dropped connections as a bare "Failed to fetch" TypeError.
+    if (init.signal?.aborted || (problem instanceof DOMException && problem.name === "AbortError")) throw problem;
+    throw new ApiError("Connection lost. Check your internet connection and try again.", 0);
+  }
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
-    const message = typeof data.detail === "string" ? data.detail : data.detail?.[0]?.msg || "Please try again.";
+    const message = typeof data.detail === "string" ? data.detail : data.detail?.[0]?.msg
+      || fallback[response.status] || "Please try again.";
     throw new ApiError(message, response.status);
   }
   return response.json();

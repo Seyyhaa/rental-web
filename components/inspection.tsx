@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { api, json, localDate, type Booking, type Inspection } from "@/lib/api";
+import { uploadInit } from "@/lib/image";
 import { errorText, Message } from "./feedback";
 import { Status, usePreferences } from "./preferences";
 import { Button } from "./ui/button";
@@ -45,9 +46,7 @@ export function InspectionForm({ booking, stage, onSave }: { booking: Booking; s
         const key = [file.name, file.type, file.size, file.lastModified].join(":");
         let id = uploads.current.get(key);
         if (!id) {
-          const result = await api<{ id: string }>(`media/shops/${booking.tenant_id}/${stage}/${booking.id}`, {
-            method: "POST", body: file, headers: { "Content-Type": file.type },
-          });
+          const result = await api<{ id: string }>(`media/shops/${booking.tenant_id}/${stage}/${booking.id}`, await uploadInit(file));
           id = result.id;
           uploads.current.set(key, id);
         }

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { api, cambodiaInstant, dayInCambodia, json, type Listing, type Member } from "@/lib/api";
+import { uploadInit } from "@/lib/image";
 import { useResource } from "@/lib/use-resource";
 import { errorText, Message } from "./feedback";
 import { usePreferences } from "./preferences";
@@ -101,7 +102,7 @@ export function ShopSettings({ member }: { member: Member }) {
         : logo.data && <form className="form-stack" onSubmit={e => void submit(e, async data => {
           const file = data.get("logo");
           if (!(file instanceof File)) return;
-          await api(`media/shops/${member.tenant_id}/logo/${member.tenant_id}`, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+          await api(`media/shops/${member.tenant_id}/logo/${member.tenant_id}`, await uploadInit(file, 2 * 1024 * 1024));
           logo.reload();
         }, t("Logo uploaded.", "បានផ្ទុកនិមិត្តសញ្ញា។"))}>
           <label>{t("Choose a logo (up to 2 MB)", "ជ្រើសនិមិត្តសញ្ញា (រហូតដល់ ២ MB)")}<input type="file" name="logo" accept="image/jpeg,image/png,image/webp" required /></label>

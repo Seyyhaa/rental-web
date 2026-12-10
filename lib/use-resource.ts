@@ -13,7 +13,11 @@ export function useResource<T>(path: string | null) {
     api<T>(path, { signal: controller.signal }).then(data => {
       if (!controller.signal.aborted) setResult({ path, data });
     }).catch(error => {
-      if (!controller.signal.aborted) setResult({ path, error: error instanceof Error ? error : new Error("Request failed.") });
+      if (controller.signal.aborted) return;
+      const transient = error instanceof ApiError && (error.status === 0 || error.status >= 500);
+      // A dropped poll or a restart must not wipe data already on screen (and stop checkout polling).
+      setResult(old => transient && old?.path === path && old.data !== undefined
+        ? old : { path, error: error instanceof Error ? error : new Error("Request failed.") });
     });
     return () => controller.abort();
   }, [path, revision]);

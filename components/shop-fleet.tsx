@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { api, cambodiaInstant, json, localDate, money, type Member, type Place } from "@/lib/api";
+import { uploadInit } from "@/lib/image";
 import { useResource } from "@/lib/use-resource";
 import { errorText, Loading, Message } from "./feedback";
 import { useKind, usePreferences } from "./preferences";
@@ -131,9 +132,7 @@ function ListingPhotos({ base, member, unit, done }: { base: string; member: Mem
         const file = new FormData(form).get("photo");
         if (!(file instanceof File)) return;
         run(async () => {
-          const result = await api<{ id: string }>(`media/shops/${member.tenant_id}/listing/${unit.id}`, {
-            method: "POST", body: file, headers: { "Content-Type": file.type },
-          });
+          const result = await api<{ id: string }>(`media/shops/${member.tenant_id}/listing/${unit.id}`, await uploadInit(file));
           await api(`${base}/bikes/${unit.id}`, json({ ...unit, images: [...unit.images, result.id] }, "PUT"));
           form.reset(); done();
         });
