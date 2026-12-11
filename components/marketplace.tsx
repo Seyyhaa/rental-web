@@ -68,7 +68,7 @@ export function Marketplace() {
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-content">
         <p className="hero-location"><MapPin size={16} aria-hidden />{t("Cambodia", "កម្ពុជា")}</p>
-        <h1 id="hero-title">{mode === "minimal" ? t("Find a bike", "ស្វែងរកម៉ូតូ និងកង់") : t("Cambodia on two wheels.", "ដំណើរកម្សាន្តនៅកម្ពុជា ដោយកង់ពីរ។")}</h1>
+        <h1 id="hero-title">{mode === "minimal" ? t("Find a bike", "ស្វែងរកម៉ូតូ និងកង់") : t("Ride Cambodia on two wheels.", "ដំណើរកម្សាន្តនៅកម្ពុជា ដោយកង់ពីរ។")}</h1>
         {mode === "full" && <p>{t("Book scooters, motorbikes and bicycles from local rental shops.", "កក់ម៉ូតូស្កូតឺ ម៉ូតូ និងកង់ពីហាងជួលក្នុងតំបន់។")}</p>}
       </div>
     </section>

@@ -73,7 +73,7 @@ test("renter cash reservation, shop cash and inspections, and authenticated retu
 test("mobile navigation, Khmer preferences, themes and minimal mode", async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Cambodia on two wheels." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ride Cambodia on two wheels." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Find a ride" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Vespa LX 150", exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath("marketplace-mobile.png"), fullPage: true });
